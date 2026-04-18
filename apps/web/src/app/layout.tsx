@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { NextProgress } from "@/src/providers/ProgressProvider";
 import QueryProvider from "@/src/providers/QueryProvider";
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
