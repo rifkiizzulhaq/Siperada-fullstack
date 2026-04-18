@@ -179,13 +179,16 @@ export class UserService {
       });
     }
 
+    const oldRole = user.role?.name;
+    let newRole = user.role;
+
     if (data.roleId) {
-      const role = await this.findRoleById(data.roleId);
+      newRole = await this.findRoleById(data.roleId);
+      user.role = newRole;
+    }
 
-      const oldRole = user.role?.name;
-      user.role = role;
-
-      if (oldRole !== 'unit' && role.name === 'unit') {
+    if (newRole) {
+      if (oldRole !== 'unit' && newRole.name === 'unit') {
         if (!data.bidang || !data.nama_unit || !data.kode_unit) {
           throw new BadRequestException(
             'Bidang, nama_unit, dan kode_unit wajib diisi untuk role unit',
@@ -197,28 +200,32 @@ export class UserService {
           bidang: data.bidang,
           nip: data.nip,
         } as Unit;
-      }
-
-      if (oldRole === 'unit' && role.name !== 'unit') {
+      } else if (oldRole === 'unit' && newRole.name === 'unit') {
+        if (data.nama_unit) user.unit.nama_unit = data.nama_unit;
+        if (data.kode_unit) user.unit.kode_unit = data.kode_unit;
+        if (data.bidang) user.unit.bidang = data.bidang;
+        if (data.nip) user.unit.nip = data.nip;
+      } else if (oldRole === 'unit' && newRole.name !== 'unit') {
         await this.unitRepository.delete({ userId: id });
         user.unit = null as unknown as Unit;
       }
 
-      if (oldRole !== 'admin' && role.name === 'admin') {
+      if (oldRole !== 'admin' && newRole.name === 'admin') {
         if (!data.nip || !data.nidn) {
           throw new BadRequestException(
             'NIP dan NIDN wajib diisi untuk role admin',
           );
         }
         user.admin = { nip: data.nip, nidn: data.nidn } as Admin;
-      }
-
-      if (oldRole === 'admin' && role.name !== 'admin') {
+      } else if (oldRole === 'admin' && newRole.name === 'admin') {
+        if (data.nip) user.admin.nip = data.nip;
+        if (data.nidn) user.admin.nidn = data.nidn;
+      } else if (oldRole === 'admin' && newRole.name !== 'admin') {
         await this.adminRepository.delete({ userId: id });
         user.admin = null as unknown as Admin;
       }
 
-      if (oldRole !== 'pemimpin' && role.name === 'pemimpin') {
+      if (oldRole !== 'pemimpin' && newRole.name === 'pemimpin') {
         if (!data.bidang || !data.nip || !data.nidn) {
           throw new BadRequestException(
             'Bidang, NIP, dan NIDN wajib diisi untuk role pemimpin',
@@ -229,9 +236,11 @@ export class UserService {
           nidn: data.nidn,
           nip: data.nip,
         } as Pemimpin;
-      }
-
-      if (oldRole === 'pemimpin' && role.name !== 'pemimpin') {
+      } else if (oldRole === 'pemimpin' && newRole.name === 'pemimpin') {
+        if (data.bidang) user.pemimpin.bidang = data.bidang;
+        if (data.nip) user.pemimpin.nip = data.nip;
+        if (data.nidn) user.pemimpin.nidn = data.nidn;
+      } else if (oldRole === 'pemimpin' && newRole.name !== 'pemimpin') {
         await this.pemimpinRepository.delete({ userId: id });
         user.pemimpin = null as unknown as Pemimpin;
       }
